@@ -7,6 +7,7 @@ import { AppShell } from '../../../components/app-shell';
 import { useAuth } from '../../../components/auth-provider';
 import { apiFetch, ApiError } from '../../../lib/api';
 import { CertificateItem, LessonDetail } from '../../../lib/types';
+import { computeRequiredVideoSeconds } from '../../../lib/video-progress';
 
 interface CourseProgressResponse {
   enrollmentId: string;
@@ -15,6 +16,7 @@ interface CourseProgressResponse {
   completedLessons: number;
   totalLessons: number;
   progressPercent: number;
+  certificate?: CertificateItem | null;
   lessons: Array<{
     lessonId: string;
     title: string;
@@ -63,6 +65,9 @@ export default function LearnCoursePage() {
   const loadProgress = useCallback(async () => {
     const data = await apiFetch<CourseProgressResponse>(`/progress/courses/${courseId}`);
     setProgress(data);
+    if (data.certificate) {
+      setCertificate(data.certificate);
+    }
     for (const item of data.lessons) {
       if (item.completed) {
         autoCompletedLessonsRef.current.add(item.lessonId);
@@ -72,13 +77,18 @@ export default function LearnCoursePage() {
   }, [courseId]);
 
   const flushWatchDelta = useCallback(
-    async (targetLessonId: string | null) => {
-      const wholeSeconds = Math.floor(accumulatedMediaSecondsRef.current);
+    async (targetLessonId: string | null, options?: { roundOnEnd?: boolean }) => {
+      const wholeSeconds = options?.roundOnEnd
+        ? Math.round(accumulatedMediaSecondsRef.current)
+        : Math.floor(accumulatedMediaSecondsRef.current);
       if (wholeSeconds < 1 || !targetLessonId) {
         return;
       }
 
-      accumulatedMediaSecondsRef.current -= wholeSeconds;
+      accumulatedMediaSecondsRef.current = Math.max(
+        0,
+        accumulatedMediaSecondsRef.current - wholeSeconds,
+      );
 
       try {
         const res = await apiFetch<ProgressEventResponse>('/progress/events', {
@@ -168,7 +178,7 @@ export default function LearnCoursePage() {
   const isVideoWithThreshold =
     lesson?.type === 'VIDEO' && (lesson.durationSeconds ?? 0) > 0;
   const requiredVideoSeconds = isVideoWithThreshold
-    ? Math.ceil((lesson?.durationSeconds ?? 0) * 0.9)
+    ? computeRequiredVideoSeconds(lesson?.durationSeconds)
     : 0;
 
   async function handleCompleteTextLesson() {
@@ -251,6 +261,7 @@ export default function LearnCoursePage() {
                 Course Lessons
               </h2>
               <span className="text-xs font-semibold text-[#5c645a]">
+                {progress.status === 'COMPLETED' ? 'Completed · ' : ''}
                 {progress.progressPercent}%
               </span>
             </div>
@@ -395,7 +406,7 @@ export default function LearnCoursePage() {
                         }}
                         onEnded={() => {
                           lastMediaTimeRef.current = null;
-                          void flushWatchDelta(lesson.id);
+                          void flushWatchDelta(lesson.id, { roundOnEnd: true });
                         }}
                       />
                     ) : (
@@ -422,9 +433,16 @@ export default function LearnCoursePage() {
                       </div>
                     ) : (
                       <form onSubmit={handleQuizSubmit} className="space-y-4">
-                        <h2 className="text-lg font-bold">
-                          {lesson.quiz.title || 'Quick Knowledge Check'}
-                        </h2>
+                        <div className="flex items-center justify-between gap-2">
+                          <h2 className="text-lg font-bold">
+                            {lesson.quiz.title || 'Quick Knowledge Check'}
+                          </h2>
+                          {currentLessonProgress?.quizPassed && (
+                            <span className="rounded-full bg-[#e7ece5] px-3 py-1 text-[11px] font-semibold text-[#244032]">
+                              Quiz passed ✓
+                            </span>
+                          )}
+                        </div>
                         {lesson.quiz.questions.map((q) => (
                           <div key={q.id} className="space-y-2">
                             <p className="text-sm font-medium">{q.prompt}</p>

@@ -1,6 +1,10 @@
 import { randomBytes } from 'crypto';
 import { EnrollmentStatus, Prisma, SkillSource } from '@prisma/client';
 
+export function computeRequiredVideoSeconds(durationSeconds: number): number {
+  return durationSeconds > 0 ? Math.ceil(durationSeconds * 0.9) : 0;
+}
+
 export async function evaluateAndFinalizeCourseCompletion(
   tx: Prisma.TransactionClient,
   params: {

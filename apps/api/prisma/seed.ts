@@ -384,7 +384,10 @@ async function main() {
 
     const lesson1 = await prisma.lesson.upsert({
       where: { moduleId_order: { moduleId: mod.id, order: 1 } },
-      update: {},
+      update: {
+        videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
+        durationSeconds: 5,
+      },
       create: {
         id: `${c.id}-l1`,
         moduleId: mod.id,
@@ -392,7 +395,7 @@ async function main() {
         order: 1,
         type: LessonType.VIDEO,
         videoUrl: 'https://interactive-examples.mdn.mozilla.net/media/cc0-videos/flower.mp4',
-        durationSeconds: 420,
+        durationSeconds: 5,
         isFreePreview: true,
       },
     });

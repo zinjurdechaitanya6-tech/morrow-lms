@@ -50,12 +50,29 @@ Morrow runs as a multi-service architecture orchestrated via Docker Compose:
 
 ## Screenshots
 
-Screenshots can be placed inside the [images/](images/) directory using the filenames below:
+### Learner Experience
 
-![Home Personalized Feed](images/home-feed.png)
-![Explore and Faceted Search](images/explore-search.png)
-![Course Player and Quiz](images/course-player.png)
-![Instructor Studio](images/instructor-studio.png)
+![Learner Home Page](images/Learner/Home%20Page%20png.png)
+![Learner Home Page Recommendations](images/Learner/Home%20page%202%20png.png)
+![Learner Explore Catalog](images/Learner/Explore%201%20png.png)
+![Learner Explore Filters](images/Learner/Explore%202%20png.png)
+![Learner My Learning](images/Learner/My%20Learning%20png.png)
+![Learner Saved Courses](images/Learner/Saved%20png.png)
+![Learner Certificates Dashboard](images/Learner/certificate%20dashboard%20png.png)
+![Learner Certificate Detail](images/Learner/Certificate%20png.png)
+![Learner Profile](images/Learner/Profile%20png.png)
+
+### Instructor Experience
+
+![Instructor Home Page](images/Instructor/Home%20page%201%20(instructor)%20png.png)
+![Instructor Home Page Feed](images/Instructor/Home%20page%202%20(Instructor)%20png.png)
+![Instructor Explore Catalog](images/Instructor/Explore%201%20(I)%20png.png)
+![Instructor Explore Filters](images/Instructor/Explore%202%20(I)%20png.png)
+![Instructor Published Courses](images/Instructor/Published%20course%20png.png)
+![Instructor My Learning](images/Instructor/My%20Learning%20(I)%20png.png)
+![Instructor Saved Courses](images/Instructor/Saved%20(I)%20png.png)
+![Instructor Certificate](images/Instructor/Certificate%20(I)%20png.png)
+![Instructor Profile](images/Instructor/Instructor%20Profile%20png.png)
 
 ## Quick Start (Docker Compose)
 

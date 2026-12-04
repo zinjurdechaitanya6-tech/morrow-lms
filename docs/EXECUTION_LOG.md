@@ -254,3 +254,32 @@ This file tracks every implementation phase, what was built, and how to validate
   - `cd apps/web && bash scripts/lighthouse.sh http://localhost:3002` (using `npx lighthouse`) -> **Passed** (`performance: 100`, `accessibility: 95`, `best-practices: 96`, `seo: 100`; report written to [lighthouse-report.json](../apps/web/lighthouse-report.json)).
   - `node --check server.js` -> **Passed** (root prototype unchanged).
 
+## Course Completion & Certificate Persistence Fix
+- **Root Cause:** `GET /api/v1/progress/courses/:courseId` (`ProgressService.getCourseProgress`) did not return the issued `Certificate` record, so reloading or revisiting `/learn/[courseId]` after completing a course lost the `Certificate Earned` banner and `View certificate` link in [learn/[courseId]/page.tsx](../apps/web/src/app/learn/%5BcourseId%5D/page.tsx), and switching away from a passed quiz cleared `quizResult` without showing a persistent `Quiz passed` indicator.
+- **Changes Applied:**
+  - Updated [progress.service.ts](../apps/api/src/progress/progress.service.ts) (`getCourseProgress`) to fetch and return `certificate` (`prisma.certificate.findUnique({ where: { userId_courseId: { userId, courseId } } })`).
+  - Updated [learn/[courseId]/page.tsx](../apps/web/src/app/learn/%5BcourseId%5D/page.tsx) to hydrate `certificate` from `loadProgress()`, display `Completed` in the progress header when `status === 'COMPLETED'`, and display a persistent `Quiz passed ✓` badge when `currentLessonProgress?.quizPassed` is true.
+  - Added a unit test in [progress.service.spec.ts](../apps/api/src/progress/progress.service.spec.ts) (`getCourseProgress returns issued certificate when course is completed`) and updated [learner-certificate.spec.ts](../apps/web/e2e/learner-certificate.spec.ts) to verify `/learn/c1` reload persistence before navigating to `/certificates/[id]`.
+- **Verification Commands & Results:**
+  - `cd apps/api && npm run build && node --import tsx --test src/progress/progress.service.spec.ts src/analytics/analytics.service.spec.ts src/workers/sync-queue.service.spec.ts src/interactions/interactions.service.spec.ts src/recommendations/recommendations.service.spec.ts src/search/search.service.spec.ts` -> **Passed** (`nest build` exited `0`; `22/22` API tests passed).
+  - `cd apps/web && node --test src/lib/search-params.test.ts src/lib/skillgap.test.ts src/lib/reco-telemetry.test.ts && npm run build` -> **Passed** (`6/6` web unit tests passed; `12/12` Next.js pages compiled).
+  - `POSTGRES_PORT=5434 REDIS_PORT=6380 MEILI_PORT=7701 API_PORT=4001 RECO_PORT=8001 WEB_PORT=3002 CORS_ORIGIN=http://localhost:3002 NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1 docker compose -p morrow-step10 up -d --build --wait api web` -> **Passed** (`api` and `web` rebuilt and healthy).
+  - `cd apps/web && E2E_LEARNER_EMAIL=u4@morrow.local E2E_BASE_URL=http://localhost:3002 E2E_API_URL=http://localhost:4001/api/v1 npm run test:e2e` (normal host environment) -> **Passed** (`1 passed (1.6s)` against fresh un-enrolled learner `u4@morrow.local`).
+  - Sandboxed Playwright rerun -> **Blocked** (macOS Chromium launch failed before test start with `Mach port Permission denied (1100)` inside sandbox; kept distinct from the passing host-environment run above).
+  - `docker compose -p morrow-step10 ps` + health probes -> **Passed** (all 6 services `healthy`; `GET http://localhost:4001/api/v1/health` -> `{"status":"ok"}`, `GET http://localhost:8001/health` -> `{"status":"ok"}`, `GET http://localhost:3002/` -> `HTTP 200`).
+  - `node --check server.js` -> **Passed** (root prototype unchanged).
+
+## Seeded Video Duration & Threshold Parity Fix
+- **Root Cause:** All 8 seeded video lessons (`c1-l1` through `c8-l1`) in [seed.ts](../apps/api/prisma/seed.ts) used `flower.mp4` (actual MP4 duration `5.055s`) with `durationSeconds: 420` and an empty `update: {}` upsert block, causing the UI and server-side 90% watch rule (`Math.ceil(420 * 0.9) = 378s`) to require 378 seconds for a 5-second video.
+- **Changes Applied:**
+  - Updated [seed.ts](../apps/api/prisma/seed.ts) idempotently (`update` and `create`) to set `durationSeconds: 5` on all 8 seeded video lessons (`c1-l1` through `c8-l1`).
+  - Extracted shared `computeRequiredVideoSeconds` (`Math.ceil(durationSeconds * 0.9)`) in [course-completion.util.ts](../apps/api/src/progress/course-completion.util.ts) (used by [progress.service.ts](../apps/api/src/progress/progress.service.ts)) and [video-progress.ts](../apps/web/src/lib/video-progress.ts) (used by [learn/[courseId]/page.tsx](../apps/web/src/app/learn/%5BcourseId%5D/page.tsx)), and added `roundOnEnd: true` in `onEnded` so watching a 5.055s clip to completion sends `5s` instead of truncating a sub-second fraction.
+  - Added [video-progress.test.ts](../apps/web/src/lib/video-progress.test.ts) verifying UI and API threshold parity across durations `[0, 5, 10, 11, 60, 420]`, and updated [learner-certificate.spec.ts](../apps/web/e2e/learner-certificate.spec.ts) to use `watchedSeconds: 5`.
+- **Verification Commands & Results:**
+  - `cd apps/api && npm run build && node --import tsx --test src/progress/progress.service.spec.ts src/analytics/analytics.service.spec.ts src/workers/sync-queue.service.spec.ts src/interactions/interactions.service.spec.ts src/recommendations/recommendations.service.spec.ts src/search/search.service.spec.ts` -> **Passed** (`nest build` exited `0`; `22/22` API tests passed).
+  - `cd apps/web && node --test src/lib/search-params.test.ts src/lib/skillgap.test.ts src/lib/reco-telemetry.test.ts src/lib/video-progress.test.ts && npm run build` -> **Passed** (`7/7` web unit tests passed; `12/12` Next.js pages compiled).
+  - `POSTGRES_PORT=5434 REDIS_PORT=6380 MEILI_PORT=7701 API_PORT=4001 RECO_PORT=8001 WEB_PORT=3002 CORS_ORIGIN=http://localhost:3002 NEXT_PUBLIC_API_URL=http://localhost:4001/api/v1 docker compose -p morrow-step10 up -d --build --wait api web && docker exec morrow-step10-api-1 npx prisma db seed` -> **Passed** (`api` and `web` rebuilt and healthy; database idempotently re-seeded).
+  - `cd apps/web && E2E_LEARNER_EMAIL=u5@morrow.local E2E_BASE_URL=http://localhost:3002 E2E_API_URL=http://localhost:4001/api/v1 npm run test:e2e` -> **Passed** (`1 passed (1.4s)`).
+  - Browser `<video>` playback check on `/learn/c2` (`u5@morrow.local`): **Passed** (`Watch 90% (0s / 5s) to complete` displayed; playing the `5.055s` video to `ended` automatically transitioned the lesson to `Lesson completed ✓`).
+  - `node --check server.js` -> **Passed** (root prototype unchanged).
+

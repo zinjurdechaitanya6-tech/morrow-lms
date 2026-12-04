@@ -237,3 +237,68 @@ void test('Lesson with quiz requires passing quiz before course completion and c
   assert.equal(passQuiz.courseCompleted, true);
   assert.ok(getPassCert());
 });
+
+void test('getCourseProgress returns issued certificate when course is completed', async () => {
+  const { redis, syncQueue } = createBaseMocks({
+    lessonType: LessonType.TEXT,
+    durationSeconds: 300,
+    existingWatched: 0,
+    existingCompleted: true,
+    hasQuiz: true,
+    quizPassed: true,
+  });
+
+  const mockCert = {
+    id: 'cert-1',
+    userId: 'u1',
+    courseId: 'c1',
+    serialNumber: 'MORROW-CERT-1',
+    issuedAt: new Date('2026-12-04T00:00:00.000Z'),
+  };
+
+  const prisma = {
+    enrollment: {
+      findUnique: async () => ({
+        id: 'enr-1',
+        status: 'COMPLETED',
+        course: {
+          modules: [
+            {
+              lessons: [
+                {
+                  id: 'l1',
+                  title: 'Lesson 1',
+                  type: LessonType.TEXT,
+                  durationSeconds: 300,
+                  quiz: { id: 'q1' },
+                },
+              ],
+            },
+          ],
+        },
+        lessonProgress: [
+          {
+            lessonId: 'l1',
+            watchedSeconds: 0,
+            completed: true,
+            completedAt: new Date('2026-12-04T00:00:00.000Z'),
+          },
+        ],
+      }),
+    },
+    quizAttempt: {
+      findMany: async () => [{ quizId: 'q1' }],
+    },
+    certificate: {
+      findUnique: async () => mockCert,
+    },
+  };
+
+  const progressService = new ProgressService(prisma as never, redis, syncQueue);
+  const res = await progressService.getCourseProgress('u1', 'c1');
+
+  assert.equal(res.status, 'COMPLETED');
+  assert.equal(res.progressPercent, 100);
+  assert.deepEqual(res.certificate, mockCert);
+  assert.equal(res.lessons[0].quizPassed, true);
+});

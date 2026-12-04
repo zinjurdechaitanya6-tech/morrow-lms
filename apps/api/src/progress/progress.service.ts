@@ -9,7 +9,10 @@ import { AuthUser } from '../common/types/auth-user.type';
 import { PrismaService } from '../prisma/prisma.service';
 import { RedisService } from '../redis/redis.service';
 import { SyncQueueService } from '../workers/sync-queue.service';
-import { evaluateAndFinalizeCourseCompletion } from './course-completion.util';
+import {
+  computeRequiredVideoSeconds,
+  evaluateAndFinalizeCourseCompletion,
+} from './course-completion.util';
 import { RecordProgressEventDto } from './dto/progress.dto';
 
 @Injectable()
@@ -140,14 +143,19 @@ export class ProgressService {
     const allLessons = enrollment.course.modules.flatMap((m) => m.lessons);
     const quizIds = allLessons.map((l) => l.quiz?.id).filter((id): id is string => Boolean(id));
     const passedQuizIds = new Set<string>();
-    if (quizIds.length > 0) {
-      const passedAttempts = await this.prisma.quizAttempt.findMany({
-        where: { userId, quizId: { in: quizIds }, passed: true },
-        select: { quizId: true },
-      });
-      for (const a of passedAttempts) {
-        passedQuizIds.add(a.quizId);
-      }
+    const [passedAttempts, certificate] = await Promise.all([
+      quizIds.length > 0
+        ? this.prisma.quizAttempt.findMany({
+            where: { userId, quizId: { in: quizIds }, passed: true },
+            select: { quizId: true },
+          })
+        : Promise.resolve([]),
+      this.prisma.certificate.findUnique({
+        where: { userId_courseId: { userId, courseId } },
+      }),
+    ]);
+    for (const a of passedAttempts) {
+      passedQuizIds.add(a.quizId);
     }
 
     const completedLessons = allLessons.filter((l) => progressByLesson.get(l.id)?.completed).length;
@@ -160,6 +168,7 @@ export class ProgressService {
       totalLessons: allLessons.length,
       progressPercent:
         allLessons.length > 0 ? Math.round((completedLessons / allLessons.length) * 100) : 0,
+      certificate,
       lessons: allLessons.map((l) => {
         const lp = progressByLesson.get(l.id);
         return {
@@ -232,8 +241,8 @@ export class ProgressService {
         const alreadyCompleted = Boolean(existingProgress?.completed);
         const nextWatched = (existingProgress?.watchedSeconds ?? 0) + watchDelta;
         const requiredVideoSeconds =
-          lessonMeta.type === LessonType.VIDEO && lessonMeta.durationSeconds > 0
-            ? Math.ceil(lessonMeta.durationSeconds * 0.9)
+          lessonMeta.type === LessonType.VIDEO
+            ? computeRequiredVideoSeconds(lessonMeta.durationSeconds)
             : 0;
 
         if (

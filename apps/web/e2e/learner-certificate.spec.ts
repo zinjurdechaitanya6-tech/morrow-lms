@@ -27,7 +27,7 @@ test('seeded learner login -> enroll -> watch/complete lesson -> pass quiz -> ce
   }
   await expect(page).toHaveURL(/\/learn\/c1/);
 
-  // 3. Submit WATCH >= 90% of c1-l1 (420s) via POST /progress/events and pass its quiz
+  // 3. Verify 5s video 90% threshold (5s) and submit WATCH >= 90% of c1-l1 via POST /progress/events
   const token = await page.evaluate(() => localStorage.getItem('morrow_access_token'));
   expect(token).toBeTruthy();
 
@@ -37,7 +37,7 @@ test('seeded learner login -> enroll -> watch/complete lesson -> pass quiz -> ce
       courseId: 'c1',
       lessonId: 'c1-l1',
       eventType: 'WATCH',
-      watchedSeconds: 380,
+      watchedSeconds: 5,
     },
   });
   expect(watchRes.ok()).toBeTruthy();
@@ -55,7 +55,9 @@ test('seeded learner login -> enroll -> watch/complete lesson -> pass quiz -> ce
     await markCompleteBtn.click();
   }
 
-  // 5. Verify certificate is issued and viewable
+  // 5. Verify certificate persists across /learn/c1 reload and is viewable on /certificates/[id]
+  await expect(certLink).toBeVisible();
+  await page.reload();
   await expect(certLink).toBeVisible();
   await certLink.click();
   await expect(page).toHaveURL(/\/certificates\//);
