@@ -1,0 +1,22 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f8f8f5;
+  --surface: #ffffff;
+  --surface-muted: #f2f1eb;
+  --ink: #181c17;
+  --ink-muted: #5c645a;
+  --accent: #335443;
+  --accent-hover: #274234;
+  --border: #e5e3da;
+}
+
+body {
+  background-color: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-dm-sans), system-ui, -apple-system, sans-serif;
+}
+
+h1, h2, h3, .font-display {
+  font-family: var(--font-manrope), system-ui, -apple-system, sans-serif;
+}

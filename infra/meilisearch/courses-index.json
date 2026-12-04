@@ -1,0 +1,24 @@
+{
+  "searchableAttributes": [
+    "title",
+    "description",
+    "category",
+    "tags",
+    "skills",
+    "instructorName"
+  ],
+  "filterableAttributes": [
+    "category",
+    "level",
+    "skills",
+    "tags",
+    "avgRating",
+    "isPublished"
+  ],
+  "sortableAttributes": [
+    "avgRating",
+    "enrollmentCount",
+    "durationMinutes",
+    "createdAt"
+  ]
+}

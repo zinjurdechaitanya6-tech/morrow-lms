@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8f8f5" />
+  <title>Morrow — make room to grow</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#home" aria-label="Morrow home"><span class="brand-mark">m</span><span>morrow</span></a>
+      <div class="side-label">YOUR SPACE</div>
+      <nav class="primary-nav">
+        <a href="#home" class="nav-link active" data-view="home"><span class="nav-icon">⌂</span> Home</a>
+        <a href="#library" class="nav-link" data-view="library"><span class="nav-icon">▤</span> My learning <span class="nav-count" id="nav-count">01</span></a>
+        <a href="#explore" class="nav-link" data-view="explore"><span class="nav-icon">⌕</span> Explore</a>
+      </nav>
+      <div class="side-label side-label-spaced">YOUR LEARNING</div>
+      <div class="weekly-card"><div class="weekly-top"><span>Weekly goal</span><span class="goal-spark">✦</span></div><div class="weekly-number"><strong>2.5</strong><span> / 4 hrs</span></div><div class="goal-track"><i></i></div><p>A little progress adds up.</p></div>
+      <div class="sidebar-bottom"><div class="help-card"><span class="help-icon">✳</span><div><strong>Keep your momentum</strong><p>Small steps, big shifts.</p></div><span class="help-arrow">↗</span></div><button class="profile-button"><span class="avatar">S</span><span class="profile-copy"><strong>Sam Taylor</strong><small>Curious learner</small></span><span class="profile-menu">···</span></button></div>
+    </aside>
+
+    <main class="main-area">
+      <header class="topbar"><div class="breadcrumb"><span>My space</span><b>/</b><strong id="crumb-view">Home</strong></div><div class="top-actions"><button class="icon-button" aria-label="Notifications">♧<i class="notification-dot"></i></button><span class="top-divider"></span><button class="top-profile"><span class="avatar avatar-small">S</span><span>Sam Taylor</span><span class="chevron">⌄</span></button></div></header>
+      <div class="page-content" id="page-content">
+        <section class="welcome-row"><div><p class="eyebrow"><span class="eyebrow-dot"></span> WEDNESDAY, OCTOBER 23, 2024</p><h1>A little progress<br><em>goes a long way.</em></h1><p class="welcome-subtitle">Good morning, Sam. Ready to keep growing?</p></div><div class="welcome-art" aria-hidden="true"><div class="sun"></div><div class="art-leaf leaf-one"></div><div class="art-leaf leaf-two"></div><div class="art-stem"></div><span class="art-spark spark-one">✳</span><span class="art-spark spark-two">·</span><div class="art-ground"></div></div></section>
+        <section class="continue-section"><div class="section-heading"><div><div class="section-kicker"><span class="tiny-line"></span> PICK UP WHERE YOU LEFT OFF</div><h2>Your learning, in motion</h2></div><button class="text-link" data-view="library">View all learning <span>↗</span></button></div>
+          <article class="continue-card"><div class="continue-visual"><div class="visual-badge">FIELD NOTES <span>№ 08</span></div><div class="visual-object"><span>STORY<br>SHAPES</span><i>✳</i></div><span class="visual-caption">LESSON 08&nbsp; / &nbsp;COMPOSITION</span></div><div class="continue-info"><div class="course-meta"><span class="category-tag">DESIGN</span><span class="meta-dot">·</span><span>4h 20m</span><span class="meta-dot">·</span><span>18 lessons</span></div><h3>The art of visual storytelling</h3><p class="instructor-line"><span class="mini-avatar">MP</span> Mina Park <span class="muted">· Design Lead at Figma</span></p><div class="progress-label"><span>Your progress</span><strong>62%</strong></div><div class="progress-track"><i style="width:62%"></i></div><button class="button-primary" data-play="c1">Continue learning <span>→</span></button></div></article>
+        </section>
+        <section class="recommend-section"><div class="section-heading recommendation-heading"><div><div class="section-kicker"><span class="tiny-line"></span> A PATH THAT FEELS LIKE YOURS</div><h2>Picked for you <span class="heading-spark">✳</span></h2></div><div class="carousel-controls"><button class="carousel-btn" id="prev-courses" aria-label="Previous courses">←</button><button class="carousel-btn" id="next-courses" aria-label="Next courses">→</button></div></div><div class="recommend-tabs"><button class="rec-tab active" data-reco="home">Recommended <span>for you</span></button><button class="rec-tab" data-reco="watched">Because you watched <span>↗</span></button><button class="rec-tab" data-reco="skills">Build a skill <span>✳</span></button></div><div class="course-grid" id="course-grid"><div class="loading-state">Finding your next good thing…</div></div></section>
+        <section class="insight-banner"><div class="insight-icon">✳</div><div><div class="section-kicker">A NOTE FROM MORROW</div><h3>Learning isn't a race.<br><em>It's a way of paying attention.</em></h3></div><span class="insight-decoration">✳</span></section>
+        <footer><span>© 2024 morrow learning</span><span>Made for the things you’re becoming.</span></footer>
+      </div>
+    </main>
+  </div>
+  <div class="modal-backdrop" id="modal-backdrop"><section class="modal" id="modal" role="dialog" aria-modal="true"></section></div>
+  <div class="toast" id="toast"><span>✳</span><span id="toast-message">Saved</span></div>
+  <script src="app.js"></script>
+</body>
+</html>
